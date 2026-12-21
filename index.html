@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KSH QUAKE — 여러 기관의 지진 발표를 한 화면에서</title>
-    <meta name="description" content="KSH QUAKE 소개. 2024년 노토반도 지진의 실제 공개 자료로, 지역별 진도와 쓰나미 정보가 지도에 어떻게 나타나는지 보여 줍니다.">
+    <meta name="description" content="KSH QUAKE 소개. 2024년 노토반도 지진의 실제 공개 자료로 지역별 진도, 쓰나미 해안선 경보, 긴급지진속보, 장주기 지진동을 실제 지도에서 시연합니다.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -18,80 +18,136 @@
             <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 17h5l3-7 5 13 3-8 2 2h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             KSH QUAKE
         </a>
+        <nav aria-label="기능 바로가기">
+            <a href="#f-intensity">지역별 진도</a>
+            <a href="#f-tsunami">쓰나미</a>
+            <a href="#f-eew">긴급 속보</a>
+            <a href="#f-long">장주기</a>
+        </nav>
         <a class="open" data-app-link href="https://ksh-quake.jaikon-kimi.workers.dev">대시보드 열기</a>
     </header>
 
-    <main id="top" class="story">
-        <div class="stage-col">
-            <div id="stage" aria-label="2024년 노토반도 지진 재현 지도">
-                <div id="stage-map"></div>
-                <div id="stage-fail" hidden>지도를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주세요.</div>
+    <main id="top">
+        <section class="hero">
+            <p class="eyebrow">KSH QUAKE</p>
+            <h1>여러 기관의 지진 발표를<br>한 화면에서.</h1>
+            <p class="lead">한국·일본·대만·중국을 비롯한 여러 기관의 지진 정보를 한 지도와 한 목록에 모아 실시간으로 보여 주는 대시보드입니다.</p>
+            <p class="hero-note">아래 네 장면은 모두 <strong>2024년 1월 1일 노토반도 지진(M7.6)</strong>을 실제 지도와 공개 자료로 다시 보여 주는 시연입니다. 직접 눌러 보세요. 실시간 정보가 아닙니다.</p>
+            <a class="cta" data-app-link href="https://ksh-quake.jaikon-kimi.workers.dev">대시보드 열기</a>
+        </section>
 
-                <div id="hud" class="hud" hidden>
-                    <div class="hud-tag" id="hud-tag"></div>
+        <!-- 1. 지역별 진도 -->
+        <section class="feature" id="f-intensity">
+            <div class="cap">
+                <p class="tag">지역별 진도</p>
+                <h2>어디가 얼마나<br>흔들렸는지 한눈에.</h2>
+                <p>세분구역별 최대진도를 일본 기상청 계급색으로 칠합니다. 진도 7이 난 노토에서 멀어질수록 색이 식는 모습이 그대로 보입니다.</p>
+                <ul class="notes">
+                    <li>진한 색: 시·정·촌 발표를 세분구역별 최댓값으로 정리한 곳.</li>
+                    <li>옅은 색: 구역별 자료가 없어 도도부현 최대진도로 채운 곳. 구역 안에서도 편차가 있을 수 있습니다.</li>
+                    <li>진도 3 이하는 도도부현 일부만 확인돼 비어 있는 곳이 있습니다.</li>
+                </ul>
+            </div>
+            <figure class="demo">
+                <div class="map" id="map-intensity"></div>
+                <div class="hud" id="hud-intensity">
+                    <div class="hud-tag">일본 각지의 진도정보 · 01-01 16:10 발생</div>
                     <div class="hud-row">
-                        <div class="chip chip-int" id="hud-int"><small>최대진도</small><b></b></div>
+                        <div class="chip" style="--c:#7b2cbf;color:#fff"><small>최대진도</small><b>7</b></div>
                         <div class="hud-text"><strong>이시카와현 노토 지방</strong><span>규모 <b>M7.6</b> · 깊이 <b>16km</b></span></div>
                     </div>
-                    <div class="hud-foot" id="hud-foot"></div>
                 </div>
+                <div class="legend" aria-label="진도 범례"><i style="--c:#d9dc45">3</i><i style="--c:#ffb347">4</i><i style="--c:#ff7a45">5약</i><i style="--c:#f0344f">5강</i><i style="--c:#d81b60">6약</i><i style="--c:#7b2cbf;color:#fff">7</i></div>
+                <div class="ctrl"><label><input type="checkbox" id="toggle-pref" checked> 도도부현 단위(옅은 색) 포함</label></div>
+                <figcaption>진도: 국토교통성 보고·tenki.jp 정리 / 구역 경계: 기상청 GIS 단순화 / 지도 © Esri</figcaption>
+            </figure>
+        </section>
 
-                <aside id="panel" class="panel" hidden aria-live="polite"></aside>
-                <div class="stage-note" id="stage-note">지도: 실제 지도 · 2024-01-01 노토반도 지진 재현(실시간 아님)</div>
+        <!-- 2. 쓰나미 -->
+        <section class="feature flip" id="f-tsunami">
+            <div class="cap">
+                <p class="tag">쓰나미 정보</p>
+                <h2>해안선이 등급색으로<br>물듭니다.</h2>
+                <p>쓰나미 경보·주의보가 나온 예보구의 해안선을 등급색으로 칠하고, 예보구별 등급을 목록으로 정리합니다. 등급이 바뀌면 같은 화면이 바로 갱신됩니다.</p>
+                <ul class="notes">
+                    <li>16:12 경보 5곳·주의보 11곳 → 16:22 노토가 대쓰나미경보로 상향.</li>
+                    <li>해안선은 쓰나미 정보가 있을 때만 받아 평소 화면은 가볍습니다.</li>
+                </ul>
             </div>
-        </div>
+            <figure class="demo">
+                <div class="map" id="map-tsunami"></div>
+                <div class="hud" id="hud-tsunami"><div class="hud-tag" id="tsunami-tag">일본 쓰나미 예보 · 16:12 발표</div></div>
+                <aside class="panel" id="tsunami-panel" aria-live="polite"></aside>
+                <div class="ctrl seg" role="group" aria-label="시각 선택">
+                    <button type="button" data-t="1612" class="on">16:12</button>
+                    <button type="button" data-t="1622">16:22</button>
+                    <button type="button" data-t="obs">관측값</button>
+                </div>
+                <p class="status" id="tsunami-status" hidden></p>
+                <figcaption>경보·주의보: 일본 기상청·위키백과 정리 / 해안선: 기상청 津波予報区 GIS 단순화 / 관측: 기상청 지진·화산월보</figcaption>
+            </figure>
+        </section>
 
-        <div class="text-col">
-            <section class="intro">
-                <p class="eyebrow">KSH QUAKE</p>
-                <h1>여러 기관의 지진 발표를<br>한 화면에서.</h1>
-                <p class="lead">한국·일본·대만·중국을 비롯한 여러 기관의 지진 정보를 한 지도와 한 목록에 모아 실시간으로 보여 주는 대시보드입니다.</p>
-                <p>글보다 직접 보는 편이 빠릅니다. 2024년 1월 1일 노토반도 지진 때 일본 기상청이 낸 정보가 KSH QUAKE 화면에서 어떻게 보이는지, 실제 지도와 공개 자료로 시간순으로 다시 보여 드립니다. 아래로 내려 보세요.</p>
-                <a class="cta" data-app-link href="https://ksh-quake.jaikon-kimi.workers.dev">대시보드 열기</a>
-            </section>
+        <!-- 3. 긴급지진속보 -->
+        <section class="feature" id="f-eew">
+            <div class="cap">
+                <p class="tag">긴급지진속보</p>
+                <h2>큰 흔들림이 오기<br>전의 몇 초.</h2>
+                <p>속보가 나면 진앙에서 P파와 S파가 퍼지는 범위를 지도에 그립니다. 아래는 이 지진의 진앙에서 파가 퍼지는 모습을 이론 속도로 계산해 보여 주는 시연입니다.</p>
+                <ul class="notes">
+                    <li>일본 기상청은 이 지진에서 실제로 긴급지진속보(경보)를 발표했습니다. 발표 내용 자체는 이 시연에 쓰지 않았습니다.</li>
+                    <li>P파 7km/s, S파 4km/s로 가정한 근사값입니다. 실제 도달 시각과 다를 수 있습니다.</li>
+                </ul>
+            </div>
+            <figure class="demo">
+                <div class="map" id="map-eew"></div>
+                <div class="hud" id="hud-eew">
+                    <div class="hud-tag eew">긴급지진속보 시연 · 01-01 16:10</div>
+                    <div class="hud-row"><div class="hud-text"><strong>이시카와현 노토 지방</strong><span>규모 <b>M7.6</b> · 깊이 <b>16km</b></span></div></div>
+                </div>
+                <aside class="panel" id="eew-panel"></aside>
+                <div class="ctrl eew-ctrl">
+                    <button type="button" id="eew-play" aria-label="재생 또는 일시정지">일시정지</button>
+                    <input type="range" id="eew-time" min="0" max="150" step="1" value="0" aria-label="발생 후 경과 시간(초)">
+                    <output id="eew-out">0초</output>
+                </div>
+                <figcaption>진앙: 기상청 발표(북위 37.5°, 동경 137.3°) / 파 속도는 시연용 가정값 / 지도 © Esri</figcaption>
+            </figure>
+        </section>
 
-            <ol class="steps">
-                <li class="step" data-scene="1">
-                    <time datetime="2024-01-01T16:10">16:10</time>
-                    <h2>지진 발생, 지역별 진도</h2>
-                    <p>이시카와현 노토 지방 깊이 16km에서 규모 7.6. 시·군·구가 아니라 <strong>세분구역별 최대진도</strong>로 묶어 칠하면 어느 지역이 얼마나 흔들렸는지 한눈에 들어옵니다.</p>
-                    <p class="fine">색은 일본 기상청 진도 계급을 따릅니다. 진도 5강 이상을 관측한 지역만 칠했고, 나머지 지역은 이 자료에 없어 비워 두었습니다. 지역별 최댓값은 시·정·촌 단위 발표를 세분구역으로 묶어 정리했습니다.</p>
-                </li>
-                <li class="step" data-scene="2">
-                    <time datetime="2024-01-01T16:12">16:12</time>
-                    <h2>쓰나미 경보·주의보</h2>
-                    <p>발생 2분 뒤 니가타·도야마·이시카와 등 5개 예보구에 쓰나미 경보, 동해 연안 곳곳에 주의보가 나왔습니다. KSH QUAKE는 예보구별 등급을 목록으로 정리합니다.</p>
-                </li>
-                <li class="step" data-scene="3">
-                    <time datetime="2024-01-01T16:22">16:22</time>
-                    <h2>대쓰나미경보로 상향</h2>
-                    <p>10분 뒤 이시카와현 노토가 대쓰나미경보(예상 5m)로 올라가고, 주의보였던 지역 일부도 경보가 됩니다. 등급이 바뀌면 같은 패널이 바로 갱신됩니다.</p>
-                </li>
-                <li class="step" data-scene="4">
-                    <time datetime="2024-01-02T10:00">다음 날 10:00</time>
-                    <h2>관측된 쓰나미</h2>
-                    <p>일부 관측점의 최대 높이입니다. 모든 쓰나미 주의보는 1월 2일 10시에 해제됐습니다. 정보 없이 지나간 것이 아니라 등급과 시각이 하나씩 남습니다.</p>
-                </li>
-            </ol>
-        </div>
+        <!-- 4. 장주기 지진동 -->
+        <section class="feature flip" id="f-long">
+            <div class="cap">
+                <p class="tag">장주기 지진동</p>
+                <h2>고층 건물이 느끼는<br>느린 흔들림.</h2>
+                <p>일본 기상청이 발표하는 장주기 지진동 계급을 해당 지진 카드에 붙이고, 지역별 계급은 지도에 칠합니다. 이 지진에서는 노토가 가장 높은 계급 4였습니다.</p>
+                <ul class="notes">
+                    <li>계급 2 이상을 관측한 지역을 칠했습니다. 계급 1 지역은 생략했습니다.</li>
+                </ul>
+            </div>
+            <figure class="demo">
+                <div class="map" id="map-long"></div>
+                <div class="hud" id="hud-long">
+                    <div class="hud-tag">일본 각지의 진도정보 · 01-01 16:10 발생</div>
+                    <div class="hud-row">
+                        <div class="chip" style="--c:#7b2cbf;color:#fff"><small>최대진도</small><b>7</b></div>
+                        <div class="hud-text"><strong>이시카와현 노토 지방</strong><span>규모 <b>M7.6</b> · 깊이 <b>16km</b></span></div>
+                    </div>
+                    <div class="hud-foot"><i class="lg-chip">장주기 계급 4</i> 이시카와현 노토</div>
+                </div>
+                <div class="legend lg" aria-label="장주기 지진동 계급"><i style="--c:#ffd23f;color:#1f1700">계급 2</i><i style="--c:#ff8a3d;color:#1f0e00">계급 3</i><i style="--c:#e5383b;color:#fff">계급 4</i></div>
+                <figcaption>자료: 기상청 「令和6年1月 地震・火山月報」 / 구역 경계: 기상청 GIS 단순화 / 지도 © Esri</figcaption>
+            </figure>
+        </section>
     </main>
 
     <section class="more">
         <div class="wrap">
-            <h2>대시보드에서는 이렇게 씁니다</h2>
+            <h2>이 밖에도</h2>
             <ul class="points">
-                <li>
-                    <h3>기관별 발표를 한 카드로</h3>
-                    <p>같은 지진을 기관마다 따로 발표해도 한 카드에 묶고, 접힌 칸에서 기관별 값을 비교합니다. 카드 색은 규모를 따라갑니다.</p>
-                </li>
-                <li>
-                    <h3>중간 서버 없이 직접 수신</h3>
-                    <p>브라우저가 각 기관에서 바로 받아 옵니다. 설정창에서 기관별 수신 상태와 오류 원인을 볼 수 있습니다.</p>
-                </li>
-                <li>
-                    <h3>폰에서는 하단 바 세 화면</h3>
-                    <p>지진 · 목록 · 설정. 화면이 버벅이면 지도 타일 없이 국경선만 그리는 가벼운 모드로 바꿀 수 있습니다.</p>
-                </li>
+                <li><h3>기관별 발표를 한 카드로</h3><p>같은 지진을 기관마다 따로 발표해도 한 카드에 묶고, 접힌 칸에서 기관별 값을 비교합니다. 카드 색은 규모를 따라갑니다.</p></li>
+                <li><h3>중간 서버 없이 직접 수신</h3><p>브라우저가 각 기관에서 바로 받아 옵니다. 설정창에서 기관별 수신 상태와 오류 원인을 볼 수 있습니다.</p></li>
+                <li><h3>폰에서는 하단 바 세 화면</h3><p>지진 · 목록 · 설정. 화면이 버벅이면 지도 타일 없이 국경선만 그리는 가벼운 모드로 바꿀 수 있습니다.</p></li>
             </ul>
             <a class="cta big" data-app-link href="https://ksh-quake.jaikon-kimi.workers.dev">대시보드 열기</a>
         </div>
@@ -100,8 +156,7 @@
     <footer class="foot">
         <div class="wrap">
             <p><strong>알려드립니다.</strong> KSH QUAKE는 민간 프로젝트이며 각 정부 기관과 기상청을 대표하지 않습니다. 수집한 정보를 전달할 뿐이고 지연·누락·오류가 있을 수 있습니다. 대피와 안전 판단은 반드시 각 나라 공식 발표를 따르세요.</p>
-            <p class="small">이 페이지의 지진 내용은 2024년 1월 1일 노토반도 지진을 공개 자료로 재현한 것이며 실시간 정보가 아닙니다.<br>
-            자료: 진도·피해 개요는 일본 국토교통성 「令和6年能登半島地震における被害と対応について」, 지진 요소·쓰나미 경보·관측값은 일본 기상청(「地震・火山月報」, 「令和6年能登半島地震等の関連情報」), 장주기 지진동 계급은 기상청 백서. 세분구역 경계는 기상청 GIS 자료를 Ichihai1415/JMA-GIS-GeoJSON(CC BY 4.0)에서 단순화한 것. 지도 타일 © Esri.</p>
+            <p class="small">이 페이지의 지진 내용은 2024년 1월 1일 노토반도 지진을 공개 자료로 재현한 것이며 실시간 정보가 아닙니다. 지도 타일 © Esri. 세분구역·쓰나미 예보구 경계는 기상청 GIS 자료를 Ichihai1415/JMA-GIS-GeoJSON(CC BY 4.0)에서 단순화한 것입니다. 진도·피해 개요는 일본 국토교통성 보고, 지진 요소·쓰나미·장주기 지진동은 일본 기상청 자료, 시·정·촌별 진도는 tenki.jp 정리를 따랐습니다.</p>
         </div>
     </footer>
 
